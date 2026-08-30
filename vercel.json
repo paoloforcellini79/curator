@@ -1,0 +1,19 @@
+{
+  "functions": {
+    "api/curate.js": {
+      "runtime": "nodejs20.x",
+      "includeFiles": "projects.json"
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' https://*.wix.com https://*.wixsite.com https://*.wixstudio.com https://*.filesusr.com https://paoloforcellini.com https://www.paoloforcellini.com"
+        }
+      ]
+    }
+  ]
+}

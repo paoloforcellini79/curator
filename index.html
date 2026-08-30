@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paolo Forcellini — Curator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --turf:#0B120E;
+  --turf-2:#111A15;
+  --turf-3:#18231C;
+  --bone:#E9E4D8;
+  --muted:#77877C;
+  --flag:#DFC04A;
+  --line:rgba(233,228,216,.14);
+
+  --ease:cubic-bezier(.16,1,.3,1);
+  --ease-in:cubic-bezier(.7,0,.84,0);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--turf);
+  color:var(--bone);
+  font-family:'Archivo',system-ui,sans-serif;
+  font-variation-settings:'wdth' 100,'wght' 400;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 80% at 50% -10%,rgba(223,192,74,.07),transparent 60%);
+}
+
+.mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+.stage{
+  position:relative;z-index:1;
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+  padding:28px 24px 32px;
+  max-width:1180px;margin:0 auto;
+}
+
+/* ---------- masthead ---------- */
+.masthead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-shrink:0}
+.masthead b{font-variation-settings:'wdth' 125,'wght' 600;font-size:11px;letter-spacing:.14em;color:var(--bone);font-weight:400}
+
+/* ---------- panels ---------- */
+.panel{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.panel[hidden]{display:none}
+
+/* ---------- ASK ---------- */
+.ask-inner{max-width:760px}
+.ask h1{
+  font-variation-settings:'wdth' 118,'wght' 500;
+  font-size:clamp(38px,7.4vw,80px);
+  line-height:.94;letter-spacing:-.02em;
+  margin:18px 0 34px;
+}
+.ask h1 .ln{display:block;overflow:hidden}
+.ask h1 .ln span{display:block;transform:translateY(102%);animation:rise .9s var(--ease) forwards}
+.ask h1 .ln:nth-child(2) span{animation-delay:.08s}
+@keyframes rise{to{transform:translateY(0)}}
+
+.field{position:relative;padding-bottom:14px}
+.field input{
+  width:100%;background:none;border:0;outline:0;color:var(--bone);
+  font-family:'Archivo',sans-serif;font-size:clamp(17px,2.4vw,21px);
+  font-variation-settings:'wdth' 100,'wght' 400;
+  padding:0 84px 0 0;
+}
+.field input::placeholder{color:var(--muted)}
+.rule{position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--line)}
+.rule::after{
+  content:'';position:absolute;left:0;top:0;height:1px;width:100%;
+  background:var(--flag);transform:scaleX(0);transform-origin:left;
+  transition:transform .55s var(--ease);
+}
+.field:focus-within .rule::after{transform:scaleX(1)}
+
+.go{
+  position:absolute;right:0;bottom:14px;background:none;border:0;cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--flag);opacity:.4;transition:opacity .3s;
+  padding:4px 0;
+}
+.go.on{opacity:1}
+.count{position:absolute;right:0;top:-22px;font-size:10px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+  color:var(--muted);background:none;cursor:pointer;
+  border:1px solid var(--line);border-radius:999px;padding:9px 15px;
+  transition:color .35s var(--ease),border-color .35s var(--ease),transform .35s var(--ease);
+}
+.chip:hover,.chip:focus-visible{color:var(--bone);border-color:rgba(233,228,216,.42);transform:translateY(-2px)}
+
+.fade-up{opacity:0;transform:translateY(14px);animation:fadeUp .8s var(--ease) forwards}
+.d1{animation-delay:.34s}.d2{animation-delay:.44s}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+
+/* ---------- THINKING ---------- */
+.think{align-items:flex-start;justify-content:center}
+.think-brief{max-width:760px;font-size:clamp(20px,3.4vw,30px);font-variation-settings:'wdth' 112,'wght' 400;line-height:1.16;color:var(--bone)}
+.trace-wrap{width:100%;margin-top:52px}
+.trace{width:100%;height:150px;display:block;overflow:visible}
+.trace path{fill:none;stroke:var(--flag);stroke-width:1.25;stroke-linecap:round}
+.trace .ghost{stroke:var(--line);stroke-width:1}
+.trace .draw{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.5s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.node{opacity:0;transform-box:fill-box;transform-origin:center}
+.node.hit{animation:hit .7s var(--ease) forwards}
+@keyframes hit{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+.think-status{margin-top:30px;overflow:hidden;height:16px}
+.think-status span{display:block;animation:rise .6s var(--ease) forwards;transform:translateY(102%)}
+
+/* ---------- RESULTS ---------- */
+.res-head{flex-shrink:0;padding-top:8px}
+.res-head .intro{
+  max-width:720px;margin-top:14px;
+  font-size:clamp(19px,2.7vw,26px);line-height:1.24;
+  font-variation-settings:'wdth' 110,'wght' 400;
+}
+.cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  margin:44px 0 30px;
+}
+.card{
+  opacity:0;transform:translateY(26px);
+  display:flex;flex-direction:column;
+  border-top:1px solid var(--line);padding-top:16px;
+  text-decoration:none;color:inherit;
+}
+.card.in{animation:fadeUp .95s var(--ease) forwards}
+.card:nth-child(1){animation-delay:.05s}
+.card:nth-child(2){animation-delay:.17s}
+.card:nth-child(3){animation-delay:.29s}
+
+.card-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.rank{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--flag)}
+
+.media{
+  position:relative;aspect-ratio:4/3;overflow:hidden;
+  background:linear-gradient(148deg,var(--turf-3),var(--turf-2) 62%);
+  border:1px solid var(--line);
+}
+.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.media::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 42%,rgba(223,192,74,.16) 50%,transparent 58%);
+  transform:translateX(-100%);
+}
+.card.in .media::after{animation:sheen 1.5s var(--ease) .5s forwards}
+@keyframes sheen{to{transform:translateX(100%)}}
+
+.card h3{
+  font-variation-settings:'wdth' 118,'wght' 500;
+  font-size:clamp(19px,2.1vw,24px);line-height:1.02;letter-spacing:-.01em;
+  margin:18px 0 7px;
+}
+.meta{font-size:10.5px;margin-bottom:12px}
+.why{font-size:14.5px;line-height:1.5;color:rgba(233,228,216,.76);max-width:34ch}
+.card:hover h3{color:var(--flag);transition:color .3s}
+
+.res-foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;flex-shrink:0}
+.again{background:none;border:0;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:color .3s}
+.again:hover{color:var(--flag)}
+.res-foot a{color:var(--bone);text-decoration:none;border-bottom:1px solid var(--flag);padding-bottom:2px;font-size:14px}
+
+.leaving{animation:leave .45s var(--ease-in) forwards}
+@keyframes leave{to{opacity:0;transform:translateY(-16px)}}
+
+@media(max-width:860px){
+  .stage{padding:22px 18px 26px}
+  .cards{grid-template-columns:1fr;gap:34px;margin:34px 0 26px}
+  .card{opacity:1;transform:none}
+  .media{aspect-ratio:16/10}
+  .why{max-width:none}
+  .trace{height:104px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important}
+  .ask h1 .ln span,.think-status span{transform:none}
+  .card{opacity:1;transform:none}
+}
+:focus-visible{outline:2px solid var(--flag);outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="stage">
+
+  <header class="masthead">
+    <b>PAOLO FORCELLINI</b>
+    <span class="mono">Art Direction &amp; Motion</span>
+  </header>
+
+  <section class="panel ask" id="ask">
+    <div class="ask-inner">
+      <p class="mono fade-up">Tell me the brief</p>
+      <h1>
+        <span class="ln"><span>What are you</span></span>
+        <span class="ln"><span>hiring for?</span></span>
+      </h1>
+      <div class="fade-up d1">
+        <div class="field">
+          <span class="mono count" id="count">0/300</span>
+          <input id="brief" maxlength="300" autocomplete="off" placeholder="A broadcast motion package for a golf property…">
+          <button class="go" id="go">Curate →</button>
+          <span class="rule"></span>
+        </div>
+      </div>
+      <div class="chips fade-up d2" id="chips"></div>
+    </div>
+  </section>
+
+  <section class="panel think" id="think" hidden>
+    <p class="mono" style="margin-bottom:18px">Reading the brief</p>
+    <p class="think-brief" id="echo"></p>
+    <div class="trace-wrap">
+      <svg class="trace" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true">
+        <path class="ghost" d="M0,120 C220,120 300,26 500,26 C700,26 780,120 1000,120"/>
+        <path class="draw" d="M0,120 C220,120 300,26 500,26 C700,26 780,120 1000,120"/>
+      </svg>
+      <svg class="trace" viewBox="0 0 1000 150" preserveAspectRatio="none" aria-hidden="true" style="height:0;overflow:visible;margin-top:-150px">
+        <circle class="node" id="n1" cx="180" cy="86" r="4.5" fill="#DFC04A"/>
+        <circle class="node" id="n2" cx="500" cy="26" r="4.5" fill="#DFC04A"/>
+        <circle class="node" id="n3" cx="820" cy="86" r="4.5" fill="#DFC04A"/>
+      </svg>
+    </div>
+    <div class="think-status"><span class="mono" id="status">Matching against the work</span></div>
+  </section>
+
+  <section class="panel res" id="res" hidden>
+    <div class="res-head">
+      <p class="mono" id="resLabel"></p>
+      <p class="intro" id="intro"></p>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="res-foot">
+      <button class="again" id="again">← Different brief</button>
+      <a href="mailto:paoloforcellini79@gmail.com">Start a conversation</a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ------------------------------------------------------------------
+   Display data. Titles, clients and links only — the reasoning lives
+   server-side in projects.json. Keep the ids identical in both files.
+   ------------------------------------------------------------------ */
+const PROJECTS = {
+  "titleist-gt3":   { title:"Built for Your Strike",  client:"Titleist (spec)",             year:2026, media:"/media/titleist-gt3.mp4",   url:"https://www.paoloforcellini.com/work" },
+  "fifa-last-mile": { title:"The Last Mile",          client:"Metro Atlanta Chamber",       year:2026, media:"/media/fifa-last-mile.mp4", url:"https://www.paoloforcellini.com/work" },
+  "us-kids-golf":   { title:"Founder's Story, in 4D", client:"U.S. Kids Golf",              year:2026, media:"/media/us-kids-golf.mp4",   url:"https://www.paoloforcellini.com/work" },
+  "ruitoque":       { title:"Ruitoque Club System",   client:"Ruitoque Golf & Country Club",year:2022, media:"/media/ruitoque.mp4",       url:"https://www.paoloforcellini.com/work" },
+  "puma":           { title:"PUMA Art Direction",     client:"PUMA Group",                  year:2025, media:"/media/puma.mp4",           url:"https://www.paoloforcellini.com/work" },
+  "umbro":          { title:"Umbro Campaign",         client:"Umbro (spec)",                year:2025, media:"/media/umbro.mp4",          url:"https://www.paoloforcellini.com/work" },
+  "coola":          { title:"Coola Campaign",         client:"Coola (spec)",                year:2025, media:"/media/coola.mp4",          url:"https://www.paoloforcellini.com/work" },
+  "gatorade":       { title:"Power in a Bottle",      client:"Gatorade (spec)",             year:2025, media:"/media/gatorade.mp4",       url:"https://www.paoloforcellini.com/work" }
+};
+
+/* Must mirror FALLBACK in api/curate.js. Covers a dead network, where the
+   server-side fallback can't reach the browser at all. */
+const FALLBACK = {
+  intro:"Here's the starting three — the work that shows the most range.",
+  picks:[
+    { id:"titleist-gt3", reason:"A self-initiated launch campaign end to end: strategy, identity system, film, and activation." },
+    { id:"us-kids-golf", reason:"Art direction on an immersive brand experience, leading a team of 23 across a five-week engagement." },
+    { id:"ruitoque",     reason:"Client work with numbers attached — a golf club brand carried across print, packaging, and social." }
+  ]
+};
+
+const THINK_MS = 2100;
+
+const ask=document.getElementById('ask'), think=document.getElementById('think'), res=document.getElementById('res');
+const input=document.getElementById('brief'), go=document.getElementById('go'), count=document.getElementById('count');
+const echo=document.getElementById('echo'), status=document.getElementById('status');
+const resLabel=document.getElementById('resLabel'), intro=document.getElementById('intro'), cards=document.getElementById('cards');
+
+const CHIPS=["Sports campaign","Motion & broadcast","Experiential","Brand identity","Social content"];
+const chipBox=document.getElementById('chips');
+CHIPS.forEach(c=>{
+  const b=document.createElement('button');
+  b.className='chip'; b.textContent=c;
+  b.onclick=()=>run(c);
+  chipBox.appendChild(b);
+});
+
+input.addEventListener('input',()=>{
+  count.textContent=`${input.value.length}/300`;
+  go.classList.toggle('on', input.value.trim().length>2);
+});
+input.addEventListener('keydown',e=>{ if(e.key==='Enter'&&input.value.trim().length>2) run(input.value); });
+go.onclick=()=>{ if(input.value.trim().length>2) run(input.value); };
+document.getElementById('again').onclick=reset;
+
+let busy=false;
+
+function panel(show){ [ask,think,res].forEach(p=>{ p.hidden = p!==show; }); }
+
+/* Calls the endpoint, then holds the thinking state for its full run.
+   A 700ms response would otherwise cut the trace off mid-draw. */
+async function curate(brief){
+  const started=Date.now();
+  let data;
+  try{
+    const r=await fetch('/api/curate',{
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({brief})
+    });
+    data=await r.json();
+    if(!data || !Array.isArray(data.picks) || !data.picks.length) data=FALLBACK;
+  }catch{
+    data=FALLBACK;
+  }
+  const elapsed=Date.now()-started;
+  if(elapsed<THINK_MS) await new Promise(r=>setTimeout(r,THINK_MS-elapsed));
+  return data;
+}
+
+function run(brief){
+  if(busy) return;
+  busy=true;
+  const clean=brief.trim().slice(0,300);
+  ask.classList.add('leaving');
+
+  setTimeout(async ()=>{
+    ask.classList.remove('leaving');
+    panel(think);
+    echo.textContent=`“${clean}”`;
+
+    ['n1','n2','n3'].forEach((id,i)=>{
+      const n=document.getElementById(id);
+      n.classList.remove('hit');
+      void n.offsetWidth;
+      setTimeout(()=>n.classList.add('hit'), 620+i*260);
+    });
+    const s1=setTimeout(()=>{status.textContent='Ranking by fit';},900);
+    const s2=setTimeout(()=>{status.textContent='Writing the reasons';},1500);
+
+    const data=await curate(clean);
+    clearTimeout(s1); clearTimeout(s2);
+    render(clean,data);
+    busy=false;
+  },420);
+}
+
+function render(brief,data){
+  panel(res);
+  resLabel.textContent=`Three pieces for — ${brief}`;
+  intro.textContent=data.intro || FALLBACK.intro;
+  cards.innerHTML='';
+
+  data.picks.slice(0,3).forEach((pick,i)=>{
+    const p=PROJECTS[pick.id];
+    if(!p) return;
+    const a=document.createElement('a');
+    a.className='card'; a.href=p.url;
+    a.innerHTML=`
+      <div class="card-top">
+        <span class="rank">0${i+1}</span>
+        <span class="mono">${p.year}</span>
+      </div>
+      <div class="media">
+        <video src="${p.media}" autoplay muted loop playsinline preload="metadata"></video>
+      </div>
+      <h3>${p.title}</h3>
+      <p class="mono meta">${p.client}</p>
+      <p class="why"></p>`;
+    a.querySelector('.why').textContent = pick.reason;
+    cards.appendChild(a);
+    requestAnimationFrame(()=>a.classList.add('in'));
+  });
+}
+
+function reset(){
+  res.classList.add('leaving');
+  setTimeout(()=>{
+    res.classList.remove('leaving');
+    panel(ask);
+    input.value=''; count.textContent='0/300'; go.classList.remove('on');
+    input.focus();
+    status.textContent='Matching against the work';
+  },420);
+}
+</script>
+</body>
+</html>
